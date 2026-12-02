@@ -10,11 +10,11 @@ const MEMBERS = [
 ];
 
 const MENU_ITEMS = [
-  { name: 'Tea', emoji: '🍵', category: 'hot', description: 'Classic masala chai', price: 20, sortOrder: 1 },
-  { name: 'Ginger Tea', emoji: '🫚', category: 'hot', description: 'Tea with fresh ginger', price: 20, sortOrder: 2 },
+  { name: 'Tea', emoji: '🫖', category: 'hot', description: 'Classic masala chai', price: 20, sortOrder: 1 },
+  { name: 'Ginger Tea', emoji: '🫖', category: 'hot', description: 'Tea with fresh ginger', price: 20, sortOrder: 2 },
   { name: 'Coffee', emoji: '☕', category: 'hot', description: 'Filter coffee', price: 20, sortOrder: 3 },
-  { name: 'Hot Badam Milk', emoji: '🥛', category: 'hot', description: 'Warm almond milk', price: 30, sortOrder: 5 },
-  { name: 'Horlicks', emoji: '🍼', category: 'hot', description: 'Hot malted milk', price: 30, sortOrder: 6 },
+  { name: 'Hot Badam Milk', emoji: '🌰', category: 'hot', description: 'Warm almond milk', price: 30, sortOrder: 5 },
+  { name: 'Horlicks', emoji: '🥛', category: 'hot', description: 'Hot malted milk', price: 30, sortOrder: 6 },
   { name: 'Boost', emoji: '🍫', category: 'hot', description: 'Hot chocolate malt drink', price: 30, sortOrder: 7 },
 ];
 
