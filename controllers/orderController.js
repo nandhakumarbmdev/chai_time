@@ -51,7 +51,7 @@ export const placeOrder = asyncHandler(async (req, res) => {
   const [session, member, menuItem] = await Promise.all([
     requireOpenSession(),
     Member.findById(memberId).select('name').lean(),
-    MenuItem.findById(menuItemId).select('name emoji').lean(),
+    MenuItem.findById(menuItemId).select('name emoji price').lean(),
   ]);
   if (!member) throw httpError('Member not found', 404);
   if (!menuItem) throw httpError('Menu item not found', 404);
@@ -118,7 +118,7 @@ export const getYesterday = asyncHandler(async (req, res) => {
   if (!session) return res.json({ success: true, order: null });
 
   const order = await Order.findOne({ session: session._id, member: memberId })
-    .populate('menuItem', 'name emoji _id');
+    .populate('menuItem', 'name emoji price _id');
 
   res.json({ success: true, order: order || null });
 });

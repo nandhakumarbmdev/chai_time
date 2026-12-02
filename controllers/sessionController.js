@@ -35,7 +35,7 @@ export const getTally = asyncHandler(async (req, res) => {
   const [allMembers, orders, menuItems] = await Promise.all([
     Member.find({}).select('name active').lean(),
     Order.find({ session: session._id }).lean(),
-    MenuItem.find({}).select('name emoji').lean(),
+    MenuItem.find({}).select('name emoji price').lean(),
   ]);
 
   const members = allMembers
@@ -72,7 +72,7 @@ export const getTally = asyncHandler(async (req, res) => {
     const key = o.menuItem._id.toString();
     if (!drinkMap[key]) {
       drinkMap[key] = {
-        menuItem: { _id: o.menuItem._id, name: o.menuItem.name, emoji: o.menuItem.emoji },
+        menuItem: { _id: o.menuItem._id, name: o.menuItem.name, emoji: o.menuItem.emoji, price: o.menuItem.price ?? 0 },
         total: 0,
       };
     }

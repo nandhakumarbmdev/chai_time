@@ -10,12 +10,18 @@ const MEMBERS = [
 ];
 
 const MENU_ITEMS = [
-  { name: 'Tea', emoji: '🍵', category: 'hot', description: 'Classic masala chai', sortOrder: 1 },
-  { name: 'Coffee', emoji: '☕', category: 'hot', description: 'Filter coffee', sortOrder: 2 },
-  { name: 'Badam Milk', emoji: '🥛', category: 'hot', description: 'Warm almond milk', sortOrder: 3 },
-  { name: 'Milk', emoji: '🍼', category: 'hot', description: 'Plain warm milk', sortOrder: 4 },
-  { name: 'Black Coffee', emoji: '🖤', category: 'hot', description: 'Strong & bold', sortOrder: 5 },
+  { name: 'Tea', emoji: '🍵', category: 'hot', description: 'Classic masala chai', price: 20, sortOrder: 1 },
+  { name: 'Ginger Tea', emoji: '🫚', category: 'hot', description: 'Tea with fresh ginger', price: 20, sortOrder: 2 },
+  { name: 'Coffee', emoji: '☕', category: 'hot', description: 'Filter coffee', price: 20, sortOrder: 3 },
+  { name: 'Hot Badam Milk', emoji: '🥛', category: 'hot', description: 'Warm almond milk', price: 30, sortOrder: 5 },
+  { name: 'Horlicks', emoji: '🍼', category: 'hot', description: 'Hot malted milk', price: 30, sortOrder: 6 },
+  { name: 'Boost', emoji: '🍫', category: 'hot', description: 'Hot chocolate malt drink', price: 30, sortOrder: 7 },
 ];
+
+// Old name -> new name, so existing orders keep pointing at the same item
+const RENAMES = { 'Badam Milk': 'Hot Badam Milk' };
+// No longer on the menu: hidden, not deleted, so past orders still resolve
+const RETIRED = ['Milk', 'Black Coffee'];
 
 async function seed() {
   await connectDB();
@@ -35,15 +41,23 @@ async function seed() {
   console.log(`✅ Members: ${membersCreated} created, ${MEMBERS.length - membersCreated} already existed`);
 
   // Menu items
-  let menuCreated = 0;
-  for (const item of MENU_ITEMS) {
-    const exists = await MenuItem.findOne({ name: item.name });
-    if (!exists) {
-      await MenuItem.create(item);
-      menuCreated++;
+  for (const [from, to] of Object.entries(RENAMES)) {
+    if (!(await MenuItem.exists({ name: to }))) {
+      await MenuItem.updateOne({ name: from }, { $set: { name: to } });
     }
   }
-  console.log(`✅ Menu items: ${menuCreated} created, ${MENU_ITEMS.length - menuCreated} already existed`);
+  await MenuItem.updateMany({ name: { $in: RETIRED } }, { $set: { isAvailable: false } });
+
+  let menuCreated = 0;
+  for (const item of MENU_ITEMS) {
+    const res = await MenuItem.updateOne(
+      { name: item.name },
+      { $set: { ...item, isAvailable: true } },
+      { upsert: true }
+    );
+    if (res.upsertedCount) menuCreated++;
+  }
+  console.log(`✅ Menu items: ${menuCreated} created, ${MENU_ITEMS.length - menuCreated} updated (prices loaded)`);
 
   console.log('🌱 Seed complete!');
   process.exit(0);
