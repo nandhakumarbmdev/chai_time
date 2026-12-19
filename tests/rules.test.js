@@ -1,4 +1,4 @@
-import { isPastCutoff, msToCutoff } from '../utils/time.js';
+import { isPastCutoff, msToCutoff, menuPassword } from '../utils/time.js';
 
 // Minimal mock session factory
 function mockSession(cutoffTime, dateOffset = 0) {
@@ -103,5 +103,11 @@ function canPlaceOrder(session) {
 console.assert(canPlaceOrder(future) === true, '❌ FAIL: order should be allowed before cutoff');
 console.assert(canPlaceOrder(past) === false, '❌ FAIL: order should be blocked past cutoff');
 console.log('✅ Test 8 passed: ordering blocked once the cutoff has passed');
+
+// ─── Menu password ───────────────────────────────────────────────────────────
+// Test 9: password is the IST date, so it rolls over at 18:30 UTC
+console.assert(menuPassword(at('2026-12-19T18:29:00Z')) === '20261219', '❌ FAIL: 23:59 IST is still the 19th');
+console.assert(menuPassword(at('2026-12-19T18:31:00Z')) === '20261220', '❌ FAIL: 00:01 IST is the 20th');
+console.log('✅ Test 9 passed: menu password follows the IST date');
 
 console.log('\n🎉 All tests passed successfully!');

@@ -17,6 +17,11 @@ export function yesterdayIST() {
   return dayjs().tz(TZ).subtract(1, 'day').format('YYYY-MM-DD');
 }
 
+/** Menu-edit password: the IST date as "YYYYMMDD", so it changes at midnight India time */
+export function menuPassword(now = Date.now()) {
+  return dayjs(now).tz(TZ).format('YYYYMMDD');
+}
+
 /** The cutoff instant: session.date + session.cutoffTime read as IST wall-clock time, whatever the host TZ */
 function cutoffInstant(session) {
   return dayjs.tz(`${session.date} ${session.cutoffTime}`, 'YYYY-MM-DD HH:mm', TZ);

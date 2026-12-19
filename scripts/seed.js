@@ -18,16 +18,8 @@ const MENU_ITEMS = [
   { name: 'Boost', emoji: '🍫', category: 'hot', description: 'Hot chocolate malt drink', price: 30, sortOrder: 7 },
 ];
 
-// Old name -> new name, so existing orders keep pointing at the same item
-const RENAMES = { 'Badam Milk': 'Hot Badam Milk' };
-// No longer on the menu: hidden, not deleted, so past orders still resolve
-const RETIRED = ['Milk', 'Black Coffee'];
-
 async function seed() {
   await connectDB();
-
-  // Remove Green Tea if present
-  await MenuItem.deleteMany({ name: 'Green Tea' });
 
   // Members
   let membersCreated = 0;
@@ -40,24 +32,13 @@ async function seed() {
   }
   console.log(`✅ Members: ${membersCreated} created, ${MEMBERS.length - membersCreated} already existed`);
 
-  // Menu items
-  for (const [from, to] of Object.entries(RENAMES)) {
-    if (!(await MenuItem.exists({ name: to }))) {
-      await MenuItem.updateOne({ name: from }, { $set: { name: to } });
-    }
+  // Menu items: only fill an empty menu, so edits made in the app are never overwritten
+  if (await MenuItem.exists({})) {
+    console.log('✅ Menu items: menu already exists, left unchanged');
+  } else {
+    await MenuItem.insertMany(MENU_ITEMS);
+    console.log(`✅ Menu items: ${MENU_ITEMS.length} created`);
   }
-  await MenuItem.updateMany({ name: { $in: RETIRED } }, { $set: { isAvailable: false } });
-
-  let menuCreated = 0;
-  for (const item of MENU_ITEMS) {
-    const res = await MenuItem.updateOne(
-      { name: item.name },
-      { $set: { ...item, isAvailable: true } },
-      { upsert: true }
-    );
-    if (res.upsertedCount) menuCreated++;
-  }
-  console.log(`✅ Menu items: ${menuCreated} created, ${MENU_ITEMS.length - menuCreated} updated (prices loaded)`);
 
   console.log('🌱 Seed complete!');
   process.exit(0);

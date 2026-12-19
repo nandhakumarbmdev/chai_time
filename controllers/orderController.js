@@ -51,10 +51,10 @@ export const placeOrder = asyncHandler(async (req, res) => {
   const [session, member, menuItem] = await Promise.all([
     requireOpenSession(),
     Member.findById(memberId).select('name').lean(),
-    MenuItem.findById(menuItemId).select('name emoji price').lean(),
+    MenuItem.findById(menuItemId).select('name emoji price isAvailable').lean(),
   ]);
   if (!member) throw httpError('Member not found', 404);
-  if (!menuItem) throw httpError('Menu item not found', 404);
+  if (!menuItem || menuItem.isAvailable === false) throw httpError('Menu item not found', 404);
 
   const saved = await upsertOrder(
     { session: session._id, member: memberId },
